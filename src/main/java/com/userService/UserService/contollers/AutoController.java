@@ -7,10 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/auth")
@@ -25,7 +22,7 @@ public class AutoController {
     @PostMapping("/sing_up")
     public ResponseEntity<SingUpResponseDto> singUp ( @RequestBody SingUpRequestDto singUpRequestDto) throws UserAlreadyExistException {
         SingUpResponseDto singUpResponseDto = new SingUpResponseDto();
-        if(authService.singUp((singUpRequestDto.getEmail()), singUpRequestDto.getPassword())){
+        if(authService.signUp((singUpRequestDto.getEmail()), singUpRequestDto.getPassword())){
              singUpResponseDto.setRequestStatus(RequestStatus.SUCCESS);
         }else{
             singUpResponseDto.setRequestStatus(RequestStatus.FAILURE);
@@ -59,5 +56,25 @@ public ResponseEntity<LoginResponseDto> login(@RequestBody LoginRequestDto dto) 
 
     return new ResponseEntity<>(response, headers, HttpStatus.OK);
 }
+
+    @GetMapping("/validate")
+    public ResponseEntity<Boolean> validate(@RequestParam("token") String token) {
+        boolean result = authService.validate(token);
+        return ResponseEntity.ok(result);
+    }
+
+    // LOGOUT API
+    @PostMapping("/logout")
+    public ResponseEntity<String> logout(@RequestHeader("Authorization") String tokenHeader) {
+
+        // Token comes as: "Bearer eyJhbGciOi..."
+//        String token = tokenHeader.replace("Bearer ", "");
+        String token = tokenHeader;
+        authService.logout(token);
+
+        return ResponseEntity.ok("Logout successful");
+    }
+
+
 
 }
